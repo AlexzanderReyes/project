@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="wrapper">
+
+    <h1 class="title">Result</h1>
+
+    <div class="result-card">
+        <h2>Typing Result</h2>
+
+        <p id="wpm"></p>
+        <p id="accuracy"></p>
+        <p id="errors"></p>
+        <p id="dwell"></p>
+        <p id="flight"></p>
+
+        <h3 id="resultAuth"></h3>
+        <p id="extra"></p>
+
+        <button onclick="nextSession()">Next</button>
+        <button onclick="goHome()">Home</button>
+    </div>
+
+</div>
+
+<script>
+
+// =========================
+// LOAD RESULT
+// =========================
+const d = JSON.parse(localStorage.getItem("result")) || {};
+const mode = localStorage.getItem("mode");
+
+// =========================
+// DISPLAY DATA
+// =========================
+document.getElementById("wpm").innerText = "WPM: " + (d.wpm || 0);
+document.getElementById("accuracy").innerText = "Accuracy: " + (d.accuracy || 0) + "%";
+document.getElementById("errors").innerText = "Errors: " + (d.errors || 0);
+document.getElementById("dwell").innerText = "Dwell: " + (d.dwell || 0) + " ms";
+document.getElementById("flight").innerText = "Flight: " + (d.flight || 0) + " ms";
+
+// =========================
+// MODE DISPLAY
+// =========================
+if(mode === "enroll"){
+
+    document.getElementById("resultAuth").innerText = "Enrollment Saved";
+
+    // 🔥 FIX: use backend session_count safely
+    const session = d.session_count || 1;
+
+    document.getElementById("extra").innerText = 
+        "Session " + session + " / 5";
+
+}
+
+if(mode === "auth"){
+
+    document.getElementById("resultAuth").innerText = d.result || "Unknown";
+
+    document.getElementById("extra").innerText = 
+        "Confidence: " + ((d.confidence || 0) * 100).toFixed(1) + "%";
+}
+
+// =========================
+// BUTTONS
+// =========================
+function nextSession(){
+
+    if(mode === "enroll" && d.session_count < 5){
+        window.location.href = "/typing"; // continue next session
+    } else {
+        window.location.href = "/"; // go home if done
+    }
+}
+
+function goHome(){
+    window.location.href = "/";
+}
+
+</script>
+
+</body>
+</html>

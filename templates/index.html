@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Keystroke Authentication</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="wrapper">
+
+    <h1 class="title">Keystroke Authentication System</h1>
+
+    <!-- MAIN MENU -->
+    <div class="card" id="menuSection">
+        <h2>Welcome</h2>
+        <button onclick="showLogin()">Login</button>
+        <button onclick="showRegister()">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="card" id="loginSection" style="display:none;">
+        <h2>Login</h2>
+        <input type="text" id="loginUsername" placeholder="Username">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <button onclick="backToMenu()">Back</button>
+        <p id="loginMessage"></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="card" id="registerSection" style="display:none;">
+        <h2>Register</h2>
+        <input type="text" id="regFullname" placeholder="Full Name (First Last)">
+        <input type="text" id="regUsername" placeholder="Username">
+        <input type="password" id="regPassword" placeholder="Password">
+        <button onclick="register()">Register</button>
+        <button onclick="backToMenu()">Back</button>
+        <p id="registerMessage"></p>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="card" id="dashboardSection" style="display:none;">
+        <h2>Choose Mode</h2>
+        <button onclick="startEnroll()">Enrollment (1–5 Sessions)</button>
+        <button onclick="startAuth()">Authentication</button>
+    </div>
+
+</div>
+
+<script>
+function hideAll(){
+    ["menuSection","loginSection","registerSection","dashboardSection"]
+    .forEach(id => document.getElementById(id).style.display="none");
+}
+
+function showLogin(){ hideAll(); loginSection.style.display="block"; }
+function showRegister(){ hideAll(); registerSection.style.display="block"; }
+function backToMenu(){ hideAll(); menuSection.style.display="block"; }
+
+function register(){
+    fetch("/register",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            fullname:regFullname.value,
+            username:regUsername.value,
+            password:regPassword.value
+        })
+    })
+    .then(r=>r.json())
+    .then(d=>registerMessage.innerText=d.message);
+}
+
+function login(){
+    fetch("/login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            username:loginUsername.value,
+            password:loginPassword.value
+        })
+    })
+    .then(r=>r.json())
+    .then(d=>{
+        if(d.status==="success"){
+
+            // ✅ FIX (SAVE USER)
+            localStorage.setItem("username", loginUsername.value);
+
+            hideAll();
+            dashboardSection.style.display="block";
+
+        } else {
+            loginMessage.innerText=d.message;
+        }
+    });
+}
+
+function startEnroll(){
+    localStorage.setItem("mode","enroll");
+    localStorage.setItem("sessionCount",1);
+    window.location.href="/typing";
+}
+
+function startAuth(){
+
+    // OPTIONAL FRONTEND CHECK
+    if(!localStorage.getItem("sessionCount") || localStorage.getItem("sessionCount") < 5){
+        alert("Complete 5 enrollment sessions first!");
+        return;
+    }
+
+    localStorage.setItem("mode","auth");
+    window.location.href="/typing";
+}
+</script>
+
+</body>
+</html>

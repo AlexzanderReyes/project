@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Typing Test</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<h1 class="title">Typing Test</h1>
+
+<div class="wrapper">
+
+    <div id="typingSection">
+
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div>⏱ <span id="time">60</span>s</div>
+            <div id="modeIndicator">Mode</div>
+            <div id="sessionIndicator">Session</div>
+        </div>
+
+        <!-- PARAGRAPH -->
+        <div id="paragraph" class="text-display"></div>
+
+        <!-- INPUT -->
+        <textarea id="input" placeholder="Start typing..." autocomplete="off"></textarea>
+
+        <!-- LIVE STATS -->
+        <div class="top-bar">
+            <div>WPM: <span id="liveWPM">0</span></div>
+            <div>Accuracy: <span id="liveAccuracy">0</span>%</div>
+        </div>
+
+        <!-- SUBMIT -->
+        <button onclick="submitTest()">Submit</button>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
